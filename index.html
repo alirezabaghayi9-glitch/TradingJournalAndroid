@@ -1,108 +1,467 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ژورنال معاملاتی من</title>
+<meta name="theme-color" content="#101827">
+<title>ژورنال معاملاتی حرفه‌ای</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101722;color:#edf2f7;font-family:tahoma}
-header{padding:22px;background:#172536;text-align:center}
-h2{margin:0;color:#38d9a9}
-main{padding:15px;max-width:650px;margin:auto}
-.card{background:#1b2939;padding:16px;border-radius:14px;margin:12px 0}
-input,select,textarea,button{width:100%;padding:12px;margin:7px 0;border-radius:8px;border:1px solid #40536a;background:#26384d;color:white}
-button{background:#087f69;border:0;font-weight:bold}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#26384d;padding:15px;border-radius:10px;text-align:center}
-.stat b{display:block;color:#38d9a9;font-size:21px;margin-top:8px}
-.trade{border-bottom:1px solid #40536a;padding:12px 0}
+body{margin:0;background:#0b1220;color:#edf3ff;font-family:Tahoma,Arial;line-height:1.8}
+header{padding:22px 16px;background:#14233a;border-bottom:1px solid #2b3b55}
+header h1{margin:0;font-size:23px}
+header p{color:#9fb0c9;font-size:13px;margin:5px 0}
+main{max-width:1100px;margin:auto;padding:16px}
+nav{display:flex;gap:8px;overflow:auto;padding:10px 0}
+button,.btn{border:1px solid #2b3b55;background:#1a2940;color:white;padding:10px 14px;border-radius:10px;font:inherit;cursor:pointer}
+button.active,.primary{background:#24518b}
+.page{display:none}
+.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.card,.section{background:#131e30;border:1px solid #2b3b55;border-radius:14px;padding:15px;margin-bottom:14px}
+.metric small{color:#9fb0c9}
+.metric strong{display:block;font-size:24px;margin-top:5px}
+h2{font-size:18px;margin:0 0 12px}
+label{display:block;color:#9fb0c9;font-size:13px;margin-bottom:5px}
+input,select,textarea{width:100%;padding:11px;background:#0d1727;color:white;border:1px solid #2b3b55;border-radius:9px;font:inherit}
+.field{margin-bottom:12px}
+textarea{min-height:85px}
+form .grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:620px;font-size:13px}
+th,td{padding:9px;border-bottom:1px solid #2b3b55;text-align:right}
+th,.muted,.note{color:#9fb0c9}
+.pos{color:#21c58e}
+.neg{color:#ff667a}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters>*{flex:1;min-width:130px}
+.danger{background:#7d2c3b}
+.good{background:#116b53}
+@media print{
+body{background:white;color:black}
+header,nav,.no-print{display:none!important}
+.page{display:none!important}
+#reports{display:block!important}
+.card,.section{background:white;color:black}
+}
 </style>
 </head>
 <body>
 <header>
-<h2>ژورنال معاملاتی من</h2>
-<p>مدیریت و بررسی عملکرد معاملات</p>
+<h1>ژورنال معاملاتی حرفه‌ای</h1>
+<p>ثبت، بررسی و گزارش‌گیری معاملات</p>
 </header>
 <main>
-<div class="stats">
-<div class="stat">تعداد معاملات<b id="count">0</b></div>
-<div class="stat">درصد برد<b id="winrate">0%</b></div>
-<div class="stat">سود و زیان کل<b id="profit">0</b></div>
-<div class="stat">معاملات موفق<b id="wins">0</b></div>
-</div>
+<nav>
+<button class="active" data-page="dashboard">داشبورد</button>
+<button data-page="entry">ثبت معامله</button>
+<button data-page="history">تاریخچه معاملات</button>
+<button data-page="reports">گزارش‌ها</button>
+<button data-page="backup">پشتیبان‌گیری</button>
+</nav>
 
-<div class="card">
-<h3>ثبت معامله جدید</h3>
-<input id="symbol" placeholder="نام ارز یا نماد">
-<select id="type">
-<option value="خرید">خرید (Long)</option>
-<option value="فروش">فروش (Short)</option>
-</select>
-<input id="entry" type="number" placeholder="قیمت ورود">
-<input id="exit" type="number" placeholder="قیمت خروج">
-<input id="risk" type="number" placeholder="حجم یا مقدار معامله">
-<select id="result">
-<option value="win">سود</option>
-<option value="loss">ضرر</option>
-<option value="breakeven">سربه‌سر</option>
-</select>
-<textarea id="note" placeholder="توضیحات و دلیل ورود"></textarea>
-<button onclick="addTrade()">ذخیره معامله</button>
+<section id="dashboard" class="page active">
+<h2>خلاصه عملکرد معاملاتی</h2>
+<div class="grid">
+<div class="card metric"><small>تعداد معاملات</small><strong id="mCount">۰</strong></div>
+<div class="card metric"><small>سود و زیان خالص</small><strong id="mNet">۰</strong></div>
+<div class="card metric"><small>درصد معاملات موفق</small><strong id="mWin">۰٪</strong></div>
+<div class="card metric"><small>ضریب سودآوری</small><strong id="mPF">—</strong></div>
+<div class="card metric"><small>میانگین سود</small><strong id="mAvgWin">۰</strong></div>
+<div class="card metric"><small>میانگین ضرر</small><strong id="mAvgLoss">۰</strong></div>
 </div>
+<div class="section">
+<h3>راهنمای ژورنال</h3>
+<p class="note">معاملات خود را ثبت کن تا عملکردت به‌صورت خودکار محاسبه و گزارش شود. برای جلوگیری از ازدست‌رفتن اطلاعات، مرتباً نسخه پشتیبان بگیر.</p>
+</div>
+</section>
+<section id="entry" class="page">
+<div class="section">
+<h2 id="formTitle">ثبت معامله جدید</h2>
+<form id="tradeForm">
+<input type="hidden" id="editId">
+<div class="grid">
+<div class="field"><label>نماد معاملاتی</label><input id="symbol" required placeholder="BTCUSDT"></div>
+<div class="field"><label>بازار / صرافی</label><input id="market"></div>
+<div class="field"><label>جهت معامله</label><select id="side"><option>خرید (Long)</option><option>فروش (Short)</option></select></div>
+<div class="field"><label>تاریخ</label><input id="date" type="date" required></div>
+<div class="field"><label>ساعت ورود</label><input id="entryTime" type="time"></div>
+<div class="field"><label>ساعت خروج</label><input id="exitTime" type="time"></div>
+<div class="field"><label>قیمت ورود</label><input id="entryPrice" type="number" step="any" required></div>
+<div class="field"><label>قیمت خروج</label><input id="exitPrice" type="number" step="any" required></div>
+<div class="field"><label>حد ضرر</label><input id="sl" type="number" step="any"></div>
+<div class="field"><label>حد سود</label><input id="tp" type="number" step="any"></div>
+<div class="field"><label>حجم معامله</label><input id="qty" type="number" step="any" required></div>
+<div class="field"><label>کارمزد کل</label><input id="fee" type="number" step="any" value="0"></div>
+<div class="field"><label>سود یا زیان خالص (اختیاری)</label><input id="manualPnl" type="number" step="any"></div>
+<div class="field"><label>وضعیت ذهنی</label>
+<select id="mood">
+<option>آرام و متمرکز</option><option>عجول</option><option>ترسیده</option><option>طمع‌کار</option><option>خسته</option><option>خنثی</option>
+</select></div>
+<div class="field"><label>نوع ستاپ</label><input id="setup" placeholder="مثلاً فراکتال یا پولبک"></div>
+</div>
+<div class="field"><label>توضیحات معامله</label><textarea id="notes" placeholder="دلیل ورود، خروج و اشتباهات..."></textarea></div>
+<div class="actions">
+<button class="primary" type="submit">ذخیره معامله</button>
+<button type="button" id="resetForm">پاک کردن فرم</button>
+</div>
+</form>
+</div>
+</section>
+<section id="history" class="page">
+<div class="section">
+<h2>تاریخچه معاملات</h2>
+<div class="filters no-print">
+<input id="filterSymbol" placeholder="جست‌وجوی نماد">
+<select id="filterResult">
+<option value="">همه نتایج</option>
+<option value="win">سودده</option>
+<option value="loss">زیان‌ده</option>
+<option value="zero">سر‌به‌سر</option>
+</select>
+<input id="filterFrom" type="date">
+<input id="filterTo" type="date">
+</div>
+<div class="tablewrap">
+<table>
+<thead><tr>
+<th>تاریخ</th><th>نماد</th><th>جهت</th>
+<th>ورود</th><th>خروج</th><th>سود/زیان</th><th>عملیات</th>
+</tr></thead>
+<tbody id="historyRows"></tbody>
+</table>
+</div>
+<p id="emptyHistory" class="note">هنوز معامله‌ای ثبت نشده است.</p>
+</div>
+</section>
 
-<div class="card">
-<h3>تاریخچه معاملات</h3>
-<div id="history">هنوز معامله‌ای ثبت نشده است.</div>
+<section id="reports" class="page">
+<div class="section">
+<h2>گزارش عملکرد</h2>
+<div class="filters no-print">
+<input id="reportFrom" type="date">
+<input id="reportTo" type="date">
+<input id="reportSymbol" placeholder="فیلتر نماد">
+<button class="primary" id="makeReport">تهیه گزارش</button>
+<button id="printReport">چاپ / ذخیره PDF</button>
+<button id="csvExport">خروجی اکسل (CSV)</button>
 </div>
+<div class="grid">
+<div class="card metric"><small>تعداد معاملات</small><strong id="rCount">۰</strong></div>
+<div class="card metric"><small>سود و زیان خالص</small><strong id="rNet">۰</strong></div>
+<div class="card metric"><small>درصد برد</small><strong id="rWin">۰٪</strong></div>
+<div class="card metric"><small>بیشترین سود</small><strong id="rBest">۰</strong></div>
+<div class="card metric"><small>بیشترین ضرر</small><strong id="rWorst">۰</strong></div>
+</div>
+<h3>عملکرد به تفکیک نماد</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>نماد</th><th>تعداد</th><th>سود/زیان</th><th>درصد برد</th></tr></thead>
+<tbody id="symbolRows"></tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="backup" class="page">
+<div class="section">
+<h2>پشتیبان‌گیری و بازیابی اطلاعات</h2>
+<p class="note">اطلاعات در همین مرورگر ذخیره می‌شود. برای انتقال به دستگاه دیگر، نسخه پشتیبان بگیر.</p>
+<div class="actions">
+<button class="good" id="backupBtn">دانلود نسخه پشتیبان</button>
+<label class="btn" for="restoreFile">بازیابی از فایل</label>
+<input id="restoreFile" type="file" accept=".json" hidden>
+</div>
+<hr>
+<button class="danger" id="deleteAll">حذف همه معاملات</button>
+</div>
+</section>
 </main>
+
 <script>
-let trades=JSON.parse(localStorage.getItem('trades')||'[]');
-function addTrade(){
-let t={
-symbol:document.getElementById('symbol').value,
-type:document.getElementById('type').value,
-entry:Number(document.getElementById('entry').value),
-exit:Number(document.getElementById('exit').value),
-risk:Number(document.getElementById('risk').value),
-result:document.getElementById('result').value,
-note:document.getElementById('note').value
+const KEY='proTradingJournal_v2';
+let trades=[];
+try{
+trades=JSON.parse(localStorage.getItem(KEY)||'[]');
+if(!Array.isArray(trades))trades=[];
+}catch(e){trades=[];}
+
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString('fa-IR',{maximumFractionDigits:4});
+const save=()=>localStorage.setItem(KEY,JSON.stringify(trades));
+
+function pnl(t){
+if(t.manualPnl!==''&&t.manualPnl!==null&&t.manualPnl!==undefined)
+return Number(t.manualPnl)||0;
+let direction=t.side.startsWith('خرید')?1:-1;
+return ((Number(t.exitPrice)-Number(t.entryPrice))*Number(t.qty)*direction)-(Number(t.fee)||0);
+}
+
+function stats(arr){
+let values=arr.map(pnl);
+let wins=values.filter(x=>x>0);
+let losses=values.filter(x=>x<0);
+let grossWin=wins.reduce((a,b)=>a+b,0);
+let grossLoss=Math.abs(losses.reduce((a,b)=>a+b,0));
+return{
+count:arr.length,
+net:values.reduce((a,b)=>a+b,0),
+win:arr.length?wins.length/arr.length*100:0,
+pf:grossLoss?grossWin/grossLoss:(grossWin?'∞':'—'),
+avgWin:wins.length?grossWin/wins.length:0,
+avgLoss:losses.length?grossLoss/losses.length:0,
+best:values.length?Math.max(...values):0,
+worst:values.length?Math.min(...values):0
 };
-if(!t.symbol||!t.entry||!t.exit||!t.risk){
-alert('لطفاً اطلاعات معامله را کامل وارد کن');
-return;
 }
-trades.push(t);
-localStorage.setItem('trades',JSON.stringify(trades));
-document.querySelectorAll('input,textarea').forEach(x=>x.value='');
-render();
+
+function dashboard(){
+let s=stats(trades);
+$('mCount').textContent=fmt(s.count);
+$('mNet').textContent=fmt(s.net);
+$('mNet').className=s.net>=0?'pos':'neg';
+$('mWin').textContent=fmt(s.win)+'٪';
+$('mPF').textContent=s.pf==='∞'?'∞':s.pf==='—'?'—':fmt(s.pf);
+$('mAvgWin').textContent=fmt(s.avgWin);
+$('mAvgLoss').textContent=fmt(s.avgLoss);
 }
-function render(){
-let wins=trades.filter(t=>t.result==='win').length;
-let losses=trades.filter(t=>t.result==='loss').length;
-let profit=trades.reduce((s,t)=>s+(t.result==='win'?t.risk:t.result==='loss'?-t.risk:0),0);
-document.getElementById('count').innerText=trades.length;
-document.getElementById('wins').innerText=wins;
-document.getElementById('winrate').innerText=trades.length?Math.round(wins/trades.length*100)+'%':'0%';
-document.getElementById('profit').innerText=profit.toFixed(2);
-document.getElementById('history').innerHTML=trades.map((t,i)=>`
-<div class="trade">
-<b>${t.symbol} - ${t.type}</b>
-<p>ورود: ${t.entry} | خروج: ${t.exit}</p>
-<p>نتیجه: ${t.result==='win'?'سود':t.result==='loss'?'ضرر':'سربه‌سر'}</p>
-<p>${t.note}</p>
-<button onclick="removeTrade(${i})">حذف معامله</button>
-</div>`).join('')||'هنوز معامله‌ای ثبت نشده است.';
+
+function esc(value){
+return String(value??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
 }
-function removeTrade(i){
-if(confirm('معامله حذف شود؟')){
-trades.splice(i,1);
-localStorage.setItem('trades',JSON.stringify(trades));
-render();
+
+function renderHistory(){
+let symbol=$('filterSymbol').value.trim().toLowerCase();
+let result=$('filterResult').value;
+let from=$('filterFrom').value;
+let to=$('filterTo').value;
+
+let arr=trades.filter(t=>
+(!symbol||t.symbol.toLowerCase().includes(symbol))&&
+(!from||t.date>=from)&&(!to||t.date<=to)
+);
+
+if(result){
+arr=arr.filter(t=>
+result==='win'?pnl(t)>0:
+result==='loss'?pnl(t)<0:pnl(t)===0
+);
 }
+
+$('historyRows').innerHTML=arr.slice().reverse().map(t=>`
+<tr>
+<td>${esc(t.date)}</td>
+<td>${esc(t.symbol)}</td>
+<td>${esc(t.side)}</td>
+<td>${fmt(t.entryPrice)}</td>
+<td>${fmt(t.exitPrice)}</td>
+<td class="${pnl(t)>=0?'pos':'neg'}">${fmt(pnl(t))}</td>
+<td>
+<button onclick="editTrade('${t.id}')">ویرایش</button>
+<button class="danger" onclick="deleteTrade('${t.id}')">حذف</button>
+</td>
+</tr>`).join('');
+
+$('emptyHistory').style.display=arr.length?'none':'block';
 }
-render();
+
+function report(){
+let from=$('reportFrom').value;
+let to=$('reportTo').value;
+let symbol=$('reportSymbol').value.trim().toLowerCase();
+
+let arr=trades.filter(t=>
+(!from||t.date>=from)&&
+(!to||t.date<=to)&&
+(!symbol||t.symbol.toLowerCase().includes(symbol))
+);
+
+let s=stats(arr);
+$('rCount').textContent=fmt(s.count);
+$('rNet').textContent=fmt(s.net);
+$('rWin').textContent=fmt(s.win)+'٪';
+$('rBest').textContent=fmt(s.best);
+$('rWorst').textContent=fmt(s.worst);
+
+let groups={};
+arr.forEach(t=>(groups[t.symbol]??=[]).push(t));
+
+$('symbolRows').innerHTML=Object.entries(groups).map(([name,list])=>{
+let z=stats(list);
+return `<tr>
+<td>${esc(name)}</td>
+<td>${fmt(z.count)}</td>
+<td>${fmt(z.net)}</td>
+<td>${fmt(z.win)}٪</td>
+</tr>`;
+}).join('');
+
+window.reportTrades=arr;
+}
+
+function resetForm(){
+$('tradeForm').reset();
+$('editId').value='';
+$('fee').value='0';
+$('formTitle').textContent='ثبت معامله جدید';
+$('date').value=new Date().toISOString().slice(0,10);
+}
+
+$('tradeForm').addEventListener('submit',e=>{
+e.preventDefault();
+
+let id=$('editId').value||String(Date.now());
+
+let t={
+id,
+symbol:$('symbol').value.trim().toUpperCase(),
+market:$('market').value,
+side:$('side').value,
+date:$('date').value,
+entryTime:$('entryTime').value,
+exitTime:$('exitTime').value,
+entryPrice:$('entryPrice').value,
+exitPrice:$('exitPrice').value,
+sl:$('sl').value,
+tp:$('tp').value,
+qty:$('qty').value,
+fee:$('fee').value,
+manualPnl:$('manualPnl').value,
+mood:$('mood').value,
+setup:$('setup').value,
+notes:$('notes').value
+};
+
+let index=trades.findIndex(x=>x.id===id);
+if(index>=0)trades[index]=t;
+else trades.push(t);
+
+save();
+resetForm();
+dashboard();
+renderHistory();
+alert('معامله با موفقیت ذخیره شد.');
+});
+
+$('resetForm').onclick=resetForm;
+
+window.editTrade=id=>{
+let t=trades.find(x=>x.id===id);
+if(!t)return;
+
+let fields=[
+'symbol','market','side','date','entryTime','exitTime',
+'entryPrice','exitPrice','sl','tp','qty','fee',
+'manualPnl','mood','setup','notes'
+];
+
+fields.forEach(k=>$(k).value=t[k]??'');
+$('editId').value=id;
+$('formTitle').textContent='ویرایش معامله';
+
+document.querySelector('[data-page="entry"]').click();
+};
+
+window.deleteTrade=id=>{
+if(confirm('این معامله حذف شود؟')){
+trades=trades.filter(t=>t.id!==id);
+save();
+dashboard();
+renderHistory();
+report();
+}
+};
+
+['filterSymbol','filterResult','filterFrom','filterTo'].forEach(id=>{
+$(id).addEventListener('input',renderHistory);
+});
+
+$('makeReport').onclick=report;
+$('printReport').onclick=()=>{
+report();
+window.print();
+};
+
+$('csvExport').onclick=()=>{
+let arr=window.reportTrades||trades;
+let headers=['تاریخ','نماد','بازار','جهت','ورود','خروج','حجم','کارمزد','سود خالص','وضعیت ذهنی','ستاپ','توضیحات'];
+let rows=arr.map(t=>[
+t.date,t.symbol,t.market,t.side,t.entryPrice,t.exitPrice,
+t.qty,t.fee,pnl(t),t.mood,t.setup,t.notes
+]);
+
+let csv='\ufeff'+[headers,...rows].map(r=>
+r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')
+).join('\n');
+
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+a.download='gozaresh-moamelat.csv';
+a.click();
+URL.revokeObjectURL(a.href);
+};
+
+$('backupBtn').onclick=()=>{
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob(
+[JSON.stringify(trades,null,2)],
+{type:'application/json'}
+));
+a.download='backup-trading-journal.json';
+a.click();
+URL.revokeObjectURL(a.href);
+};
+
+$('restoreFile').onchange=async e=>{
+let file=e.target.files[0];
+if(!file)return;
+
+try{
+let data=JSON.parse(await file.text());
+if(!Array.isArray(data))throw new Error();
+
+if(confirm('اطلاعات فعلی با فایل پشتیبان جایگزین شود؟')){
+trades=data;
+save();
+dashboard();
+renderHistory();
+report();
+alert('بازیابی انجام شد.');
+}
+}catch(error){
+alert('فایل پشتیبان معتبر نیست.');
+}
+e.target.value='';
+};
+
+$('deleteAll').onclick=()=>{
+if(confirm('همه معاملات حذف شوند؟')){
+trades=[];
+save();
+dashboard();
+renderHistory();
+report();
+}
+};
+
+document.querySelectorAll('nav button').forEach(button=>{
+button.onclick=()=>{
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+button.classList.add('active');
+$(button.dataset.page).classList.add('active');
+
+if(button.dataset.page==='history')renderHistory();
+if(button.dataset.page==='reports')report();
+};
+});
+
+resetForm();
+dashboard();
+renderHistory();
+report();
 </script>
 </body>
 </html>
