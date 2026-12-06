@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ژورنال معاملاتی من</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101722;color:#edf2f7;font-family:tahoma}
+header{padding:22px;background:#172536;text-align:center}
+h2{margin:0;color:#38d9a9}
+main{padding:15px;max-width:650px;margin:auto}
+.card{background:#1b2939;padding:16px;border-radius:14px;margin:12px 0}
+input,select,textarea,button{width:100%;padding:12px;margin:7px 0;border-radius:8px;border:1px solid #40536a;background:#26384d;color:white}
+button{background:#087f69;border:0;font-weight:bold}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#26384d;padding:15px;border-radius:10px;text-align:center}
+.stat b{display:block;color:#38d9a9;font-size:21px;margin-top:8px}
+.trade{border-bottom:1px solid #40536a;padding:12px 0}
+</style>
+</head>
+<body>
+<header>
+<h2>ژورنال معاملاتی من</h2>
+<p>مدیریت و بررسی عملکرد معاملات</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat">تعداد معاملات<b id="count">0</b></div>
+<div class="stat">درصد برد<b id="winrate">0%</b></div>
+<div class="stat">سود و زیان کل<b id="profit">0</b></div>
+<div class="stat">معاملات موفق<b id="wins">0</b></div>
+</div>
+
+<div class="card">
+<h3>ثبت معامله جدید</h3>
+<input id="symbol" placeholder="نام ارز یا نماد">
+<select id="type">
+<option value="خرید">خرید (Long)</option>
+<option value="فروش">فروش (Short)</option>
+</select>
+<input id="entry" type="number" placeholder="قیمت ورود">
+<input id="exit" type="number" placeholder="قیمت خروج">
+<input id="risk" type="number" placeholder="حجم یا مقدار معامله">
+<select id="result">
+<option value="win">سود</option>
+<option value="loss">ضرر</option>
+<option value="breakeven">سربه‌سر</option>
+</select>
+<textarea id="note" placeholder="توضیحات و دلیل ورود"></textarea>
+<button onclick="addTrade()">ذخیره معامله</button>
+</div>
+
+<div class="card">
+<h3>تاریخچه معاملات</h3>
+<div id="history">هنوز معامله‌ای ثبت نشده است.</div>
+</div>
+</main>
+<script>
+let trades=JSON.parse(localStorage.getItem('trades')||'[]');
+function addTrade(){
+let t={
+symbol:document.getElementById('symbol').value,
+type:document.getElementById('type').value,
+entry:Number(document.getElementById('entry').value),
+exit:Number(document.getElementById('exit').value),
+risk:Number(document.getElementById('risk').value),
+result:document.getElementById('result').value,
+note:document.getElementById('note').value
+};
+if(!t.symbol||!t.entry||!t.exit||!t.risk){
+alert('لطفاً اطلاعات معامله را کامل وارد کن');
+return;
+}
+trades.push(t);
+localStorage.setItem('trades',JSON.stringify(trades));
+document.querySelectorAll('input,textarea').forEach(x=>x.value='');
+render();
+}
+function render(){
+let wins=trades.filter(t=>t.result==='win').length;
+let losses=trades.filter(t=>t.result==='loss').length;
+let profit=trades.reduce((s,t)=>s+(t.result==='win'?t.risk:t.result==='loss'?-t.risk:0),0);
+document.getElementById('count').innerText=trades.length;
+document.getElementById('wins').innerText=wins;
+document.getElementById('winrate').innerText=trades.length?Math.round(wins/trades.length*100)+'%':'0%';
+document.getElementById('profit').innerText=profit.toFixed(2);
+document.getElementById('history').innerHTML=trades.map((t,i)=>`
+<div class="trade">
+<b>${t.symbol} - ${t.type}</b>
+<p>ورود: ${t.entry} | خروج: ${t.exit}</p>
+<p>نتیجه: ${t.result==='win'?'سود':t.result==='loss'?'ضرر':'سربه‌سر'}</p>
+<p>${t.note}</p>
+<button onclick="removeTrade(${i})">حذف معامله</button>
+</div>`).join('')||'هنوز معامله‌ای ثبت نشده است.';
+}
+function removeTrade(i){
+if(confirm('معامله حذف شود؟')){
+trades.splice(i,1);
+localStorage.setItem('trades',JSON.stringify(trades));
+render();
+}
+}
+render();
+</script>
+</body>
+</html>
