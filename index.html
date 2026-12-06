@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
+  <meta name="theme-color" content="#101827">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
@@ -42,13 +43,15 @@ button{cursor:pointer;font:inherit}
 </head>
 <body>
 <header>
-<div class="logo">ع</div>
-<h1>ژورنال معاملاتی عباس</h1>
-<p>مدیریت و بررسی حرفه‌ای معاملات</p>
+<div style="display:flex;align-items:center;gap:12px">
+<img src="./logo.svg" alt="لوگوی عباس" style="width:58px;height:58px">
+<div>
+<h1>ژورنال حرفه‌ای معاملات</h1>
+<p>ثبت، ارزیابی و گزارش‌گیری عملکرد معاملاتی</p>
+</div>
+</div>
 </header>
-
-<nav>
-<button class="active" data-page="dashboard">داشبورد</button>
+  ton class="active" data-page="dashboard">داشبورد</button>
 <button data-page="add">ثبت معامله</button>
 <button data-page="history">تاریخچه</button>
 <button data-page="reports">گزارش‌ها و پشتیبان</button>
@@ -500,5 +503,12 @@ $("tradeDate").value=localDate();
 updateSymbols();
 renderAll();
 </script>
+  <script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+  </script>
 </body>
 </html>
